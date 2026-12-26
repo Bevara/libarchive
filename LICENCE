@@ -10,7 +10,7 @@ licences. Each licence applies to its part; their full texts follow below.
                     LGPL-2.1-or-later
                     adapted from GPAC, Copyright (c) Telecom Paris, by
                     Bevara Technologies, LLC (Copyright (c) 2026).
-  cb_archive.c, comic_page.c, comic_page.h, comic_format.h,
+  cb_archive.c, comic_page.c, comic_page.h,
   meta_json.h, arc_stubs.c
                     LGPL-3.0-or-later
                     Copyright (c) 2026 Bevara Technologies, LLC.

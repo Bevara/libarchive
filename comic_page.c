@@ -6,8 +6,8 @@
  *  Which files of a comic book are pages, and which page comes first: numbers
  *  are compared as numbers, as readers of comic books do.
  *
- *  This file, comic_page.h and dmx_comic.c are the same in comiczip, libarchive
- *  and comic7z.
+ *  This file and comic_page.h are the same in comiczip, libarchive and comic7z,
+ *  and dmx_comic.c is but for what each one reads.
  */
 
 #include <stdio.h>

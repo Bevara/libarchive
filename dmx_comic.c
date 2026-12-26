@@ -8,8 +8,6 @@
  *  of archive has its filter: comiczip for ZIP and TAR (.cbz, .cbt), libarchive
  *  for RAR (.cbr), comic7z for 7z (.cb7). Archives often have the name of
  *  another kind: such a file goes on, untouched, to the filter that reads it.
- *
- *  comic_format.h says which one this is.
  */
 
 #include <gpac/filters.h>
@@ -17,7 +15,6 @@
 #include <string.h>
 
 #include "comic_page.h"
-#include "comic_format.h"
 #include "meta_json.h"
 
 typedef struct
@@ -182,7 +179,7 @@ static GF_Err comicdmx_process(GF_Filter *filter)
 
 	ctx->done = GF_TRUE;
 	ext = archive_ext(data, size);
-	if (ext && !strstr(COMIC_EXTS, ext))
+	if (ext && !strstr("cbr", ext))
 	{
 		GF_LOG(GF_LOG_INFO, GF_LOG_CONTAINER, ("[ComicDmx] The file is a .%s\n", ext));
 		ctx->opid = comicdmx_output(filter, ext, !strcmp(ext, "cbz") ? "application/x-cbz" : !strcmp(ext, "cbt") ? "application/x-cbt" : !strcmp(ext, "cbr") ? "application/x-cbr" : "application/x-cb7");
@@ -257,22 +254,20 @@ static GF_Err comicdmx_process(GF_Filter *filter)
 	return GF_EOS;
 }
 
-#ifdef COMIC_PROBE_MIME
 static const char *comicdmx_probe_data(const u8 *data, u32 size, GF_FilterProbeScore *score)
 {
 	const char *ext = archive_ext(data, size);
-	if (!ext || !strstr(COMIC_EXTS, ext))
+	if (!ext || !strstr("cbr", ext))
 		return NULL;
 	*score = GF_FPROBE_SUPPORTED;
-	return COMIC_PROBE_MIME;
+	return "application/vnd.comicbook-rar";
 }
-#endif
 
 static const GF_FilterCapability ComicDmxCaps[] =
 	{
 		CAP_UINT(GF_CAPS_INPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_FILE),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, COMIC_EXTS),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, COMIC_MIMES),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, "cbr"),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, "application/vnd.comicbook-rar|application/x-cbr"),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_FILE),
 };
 
@@ -283,18 +278,16 @@ static const GF_FilterArgs ComicDmxArgs[] =
 		{0}};
 
 static GF_FilterRegister ComicDmxRegister = {
-	.name = COMIC_NAME,
-	GF_FS_SET_DESCRIPTION("Comic book demultiplexer (" COMIC_KIND ")")
-		GF_FS_SET_HELP("This filter opens comic books in " COMIC_KIND " archives and outputs a page, the first unless item says otherwise, as it is stored, for the decoder of its picture format.")
+	.name = "comicdmx",
+	GF_FS_SET_DESCRIPTION("Comic book demultiplexer (RAR)")
+		GF_FS_SET_HELP("This filter opens comic books in RAR archives and outputs a page, the first unless item says otherwise, as it is stored, for the decoder of its picture format.")
 			.private_size = sizeof(GF_ComicDmxCtx),
 	.args = ComicDmxArgs,
 	SETCAPS(ComicDmxCaps),
 	.configure_pid = comicdmx_configure_pid,
 	.process = comicdmx_process,
 	.process_event = comicdmx_process_event,
-#ifdef COMIC_PROBE_MIME
 	.probe_data = comicdmx_probe_data,
-#endif
 };
 
 /* static, as all that has the same name in the other two filters */
@@ -307,5 +300,5 @@ static const GF_FilterRegister *comicdmx_register(GF_FilterSession *session)
 __attribute__((constructor))
 static void register_comicdmx(void)
 {
-	gf_filter_auto_register(COMIC_NAME, comicdmx_register);
+	gf_filter_auto_register("comicdmx", comicdmx_register);
 }
